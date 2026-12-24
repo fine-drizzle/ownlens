@@ -1,0 +1,7 @@
+# Test and development tools. The runtime packages come from requirements.txt,
+# which run.bat installs. This file deliberately does not include it: installing
+# requirements.txt again outside the installer would put the CPU onnxruntime back
+# over onnxruntime-gpu (both live in the same folder) on NVIDIA machines.
+#   .uv\uv.exe pip install --python .venv\Scripts\python.exe -r requirements-dev.txt -c requirements.lock
+pytest>=8.0
+httpx>=0.27

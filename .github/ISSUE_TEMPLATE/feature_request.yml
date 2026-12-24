@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest an improvement or a new capability.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. This is a single-maintainer project, so requests are handled best-effort and not every one will be accepted. Features must fit the project's principles: everything stays on the user's machine, the server stays local by default, and the app is for lawful, consensual, adult-owned private media.
+
+        **Please do not attach photos or videos from your own library.** Describe your idea in text or with placeholder images.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way today? Describe the situation rather than the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How would you like it to work? Sketches or step-by-step descriptions of the interaction are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways you tried or thought about, including workarounds you use now.
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Before you submit
+      options:
+        - label: I have not attached explicit images, images of real people without their consent, or any image involving minors.
+          required: true
+        - label: I searched existing issues and did not find this request already.
+          required: true

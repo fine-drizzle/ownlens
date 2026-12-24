@@ -1,0 +1,7 @@
+.album-skip-manager { width: 100%; padding: 0 20px 12px; }
+.album-skip-manager summary { cursor: pointer; padding: 12px 0 2px; font-size: 12.5px; font-weight: 500; color: var(--text-soft); }
+.album-skip-manager summary span { margin-left: 8px; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+.album-skip-manager > p { margin: 8px 0; font-size: 11.5px; }
+.album-skip-list { max-height: 200px; overflow: auto; margin: 8px 0 10px; }
+.album-skip-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--hair); }
+.album-skip-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }

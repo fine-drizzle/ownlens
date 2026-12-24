@@ -1,0 +1,48 @@
+# torch / torchvision 刻意不完全交給這份清單：
+# scripts/setup.ps1 會先依顯示卡驅動從 PyTorch 官方 index 裝好
+# 對應的 CPU/CUDA 版（torchvision 必須和 torch 同一個 index，否則 pip
+# 會為了 open_clip_torch 從 PyPI 補裝 torchvision，順便把 GPU 版 torch
+# 換成 CPU 版）。這裡的 torch 下限只是把關：已裝好就不會被動。
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pillow>=10.0
+numpy>=1.26
+scikit-learn>=1.4
+torch>=2.2
+open_clip_torch>=2.24
+onnxruntime>=1.18
+# rtmlib wraps the official RTMPose ONNX models for pose detection; it runs
+# on top of onnxruntime, so it is pinned next to it.
+rtmlib>=0.0.16
+# cv2 is imported directly in app/face.py; it used to arrive transitively via
+# mediapipe, so it needs its own pin now that mediapipe is gone (rtmlib also
+# pulls it in, but a direct import deserves a direct dependency).
+opencv-python>=4.8
+PyYAML>=6.0
+imageio-ffmpeg>=0.4.9
+argon2-cffi>=23.1
+itsdangerous>=2.2
+qrcode>=8.2,<9
+Send2Trash>=1.8
+# Transformers is pinned by the models it has to load:
+#   * SAM2 needs >= 4.56.0 (person silhouettes) — the only hard floor
+#   * DINOv2, multilingual-e5-small: no floor of their own
+# SAM3 (floor 5.0.0) was dropped on 2026-09-23 — its repo is gated and the
+# clothing axis stays on NudeNet boxes — so 5.17.0 is no longer *required*,
+# it is simply the version the whole retained stack was verified against.
+# The old `==4.49.0` pin existed only for Florence-2, whose checkpoints carry
+# pre-v5 remote code; Transformers 5.x rejects their nested `florence2_language`
+# config before weights can load. Florence generation was retired on 2026-09-23
+# (app/caption.py, docs/plans/PLAN-MULTI-AXIS-SEARCH-SAM2-SAM3-2026-09-23.md
+# §3.1) so that constraint is gone. 5.17.0 is the version actually verified
+# against the whole retained stack — see scripts/verify_model_stack.py.
+transformers==5.17.0
+# Implicit before, pinned now because the 5.x upgrade moves both across a major
+# boundary and they are shared with open_clip/timm.
+huggingface_hub>=1.32,<2
+tokenizers>=0.23,<0.24
+einops>=0.8
+# Desktop window (run.bat desktop, app/desktop_window.py): a WebView2 shell
+# around the same local server. Pulls in pythonnet; WebView2 itself ships with
+# Windows 11 and falls back to the default browser when missing.
+pywebview>=6.2; sys_platform == "win32"

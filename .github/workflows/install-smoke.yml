@@ -1,0 +1,79 @@
+name: install smoke test
+
+# The one-click installer is the product's first impression. This runs it on a
+# clean Windows machine exactly as a user would (no Python preinstalled is
+# assumed: setup.ps1 fetches uv and a private Python), then starts the server
+# and checks that it answers. Weekly, because a fresh install still depends on
+# things outside this repository: requirements.lock pins every Python package
+# except PyTorch, which (like uv and the private Python) is chosen fresh on each
+# machine, and a pinned file can still disappear from PyPI. When the newest
+# PyTorch no longer fits the lock, the installer falls back to the version ranges
+# in requirements.txt; the "pinned versions" step below fails in that case, which
+# means it is time to regenerate the lock (CONTRIBUTING.md, "Updating dependencies").
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "requirements*.txt"
+      - "requirements.lock"
+      - "scripts/setup.ps1"
+      - "*.bat"
+      - ".github/workflows/install-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install with the user-facing installer
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1 -EnsureOnly -NoBrowser
+
+      # Users still get a working install after a fallback to version ranges, just
+      # not a reproducible one, so this is a separate step from the install itself.
+      - name: Check that the pinned versions were used
+        shell: pwsh
+        run: |
+          $stamp = Get-Content .venv\.lis-install-stamp
+          $stamp
+          if (-not ($stamp -match '^packages=locked')) {
+            throw 'installed from the ranges in requirements.txt, not from requirements.lock: regenerate the lock'
+          }
+
+      - name: Start the server and check /healthz
+        shell: pwsh
+        run: |
+          $server = Start-Process -FilePath .venv\Scripts\python.exe `
+            -ArgumentList '-m','uvicorn','app.main:app','--host','127.0.0.1','--port','8010' `
+            -PassThru -NoNewWindow -RedirectStandardOutput server.out.log -RedirectStandardError server.err.log
+          $ok = $false
+          for ($i = 0; $i -lt 90; $i++) {
+            Start-Sleep -Seconds 2
+            try {
+              $r = Invoke-RestMethod -Uri http://127.0.0.1:8010/healthz -TimeoutSec 5
+              if ($r.status -eq 'ok') { $ok = $true; break }
+            } catch {}
+            if ($server.HasExited) { break }
+          }
+          Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
+          if (-not $ok) {
+            Get-Content server.out.log, server.err.log -ErrorAction SilentlyContinue
+            throw 'server did not answer /healthz'
+          }
+
+      - name: Upload install log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: install-log
+          path: |
+            logs/install.log
+            server.*.log
+          if-no-files-found: ignore

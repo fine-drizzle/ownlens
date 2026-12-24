@@ -1,0 +1,174 @@
+name: installer
+
+# Builds the per-user Windows installer (installer\build.ps1: Inno Setup plus the
+# OwnLens.exe launcher) and portable zip, then smoke-tests the installer on a clean runner: install,
+# upgrade over itself, uninstall. Both archives go to a draft GitHub release
+# (see "Upload to draft release"), or to a short-lived artifact for PRs.
+#
+# Not signed yet. The installer holds only code; Python, PyTorch and the models
+# are downloaded on the user's machine by scripts\setup.ps1, which
+# install-smoke.yml tests separately.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "installer/**"
+      - "app/**"
+      - "static/**"
+      - "scripts/**"
+      - "requirements.txt"
+      - "requirements.lock"
+      - "*.bat"
+      - ".github/workflows/installer.yml"
+  workflow_dispatch:
+
+# Least-privilege default; only the build job requests contents: write to update
+# draft releases (fork PRs still receive a read-only token and upload an artifact).
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # A v* tag builds that release and must match app/__init__.py; anything
+      # else is a dev build named after the commit.
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $m = [regex]::Match((Get-Content app/__init__.py -Raw), '__version__\s*=\s*"([^"]+)"')
+          if (-not $m.Success) { throw 'no __version__ in app/__init__.py' }
+          $base = $m.Groups[1].Value
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $version = $env:GITHUB_REF_NAME -replace '^v', ''
+            if ($version -ne $base -and -not $version.StartsWith("$base-")) {
+              throw "tag $env:GITHUB_REF_NAME does not match __version__ = $base in app/__init__.py"
+            }
+            $channel = 'tag'
+          } else {
+            $version = "$base-dev.$($env:GITHUB_SHA.Substring(0, 7))"
+            $channel = if ($env:GITHUB_EVENT_NAME -ne 'pull_request' -and $env:GITHUB_REF -eq 'refs/heads/main') { 'dev' } else { 'artifact' }
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "channel=$channel" >> $env:GITHUB_OUTPUT
+          "Building $version ($channel)"
+
+      - name: Install Inno Setup
+        id: inno
+        shell: pwsh
+        run: |
+          $iscc = powershell -NoProfile -ExecutionPolicy Bypass -File installer\ci\install-inno.ps1 -Dir "$env:RUNNER_TEMP\inno"
+          if ($LASTEXITCODE) { throw 'installing Inno Setup failed' }
+          "iscc=$iscc" >> $env:GITHUB_OUTPUT
+
+      # build.ps1 has Chinese messages and is saved as UTF-8 with BOM for
+      # Windows PowerShell 5.1, the shell users run it with.
+      - name: Build
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1 -Version '${{ steps.version.outputs.version }}' -Iscc '${{ steps.inno.outputs.iscc }}'
+          if ($LASTEXITCODE) { throw 'build.ps1 failed' }
+          $exe = Get-Item "installer\build\out\OwnLens-Setup-${{ steps.version.outputs.version }}.exe"
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path "$($exe.FullName).sha256" -Value "$hash  $($exe.Name)" -Encoding ascii
+          "$($exe.Name)  $([math]::Round($exe.Length / 1MB, 1)) MB  sha256 $hash"
+          $zip = Get-Item "installer\build\out\OwnLens-Portable-${{ steps.version.outputs.version }}.zip"
+          $zhash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path "$($zip.FullName).sha256" -Value "$zhash  $($zip.Name)" -Encoding ascii
+          "$($zip.Name)  $([math]::Round($zip.Length / 1MB, 1)) MB  sha256 $zhash"
+
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File installer\ci\smoke-test.ps1 `
+            -Setup "installer\build\out\OwnLens-Setup-${{ steps.version.outputs.version }}.exe" `
+            -Version '${{ steps.version.outputs.version }}' -LogDir "$env:RUNNER_TEMP\smoke-logs"
+          if ($LASTEXITCODE) { throw 'smoke test failed' }
+
+      # Release assets don't count against the account's Actions storage quota,
+      # which artifacts do. Both kinds of release are drafts, visible only to
+      # people with write access: a v* tag gets its own draft to review and
+      # publish by hand, and main keeps one rolling "dev-build" draft that holds
+      # only the latest build.
+      - name: Upload to draft release
+        if: steps.version.outputs.channel != 'artifact'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          CHANNEL: ${{ steps.version.outputs.channel }}
+        run: |
+          $files = @(
+            Get-ChildItem installer\build\out -Filter "OwnLens-Setup-$env:VERSION.exe*"
+            Get-ChildItem installer\build\out -Filter "OwnLens-Portable-$env:VERSION.zip*"
+          )
+          if ($files.Count -ne 4) { throw "expected setup exe, portable zip and their .sha256 files, found $($files.Name -join ', ')" }
+          $run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          if ($env:CHANNEL -eq 'tag') {
+            $tag = $env:GITHUB_REF_NAME
+            $title = "OwnLens $env:VERSION"
+            $flags = @('--verify-tag', '--generate-notes')
+            if ($env:VERSION.Contains('-')) { $flags += '--prerelease' }
+          } else {
+            $tag = 'dev-build'
+            $title = 'Development build (main)'
+            $flags = @('--prerelease', '--target', $env:GITHUB_SHA)
+          }
+          $notes = "Built from $env:GITHUB_SHA by $run. Not code-signed."
+          gh release view $tag --json tagName *> $null
+          if ($LASTEXITCODE) {
+            gh release create $tag $files.FullName --draft --title $title --notes $notes @flags
+            if ($LASTEXITCODE) { throw "creating release $tag failed" }
+          } else {
+            # Leave an existing tag release's notes alone; they may have been edited.
+            if ($env:CHANNEL -eq 'dev') {
+              gh release edit $tag --notes $notes --target $env:GITHUB_SHA
+              if ($LASTEXITCODE) { throw "editing release $tag failed" }
+            }
+            gh release upload $tag $files.FullName --clobber
+            if ($LASTEXITCODE) { throw "uploading to release $tag failed" }
+            $old = gh release view $tag --json assets --jq '.assets[].name' | Where-Object { $_ -notin $files.Name }
+            foreach ($name in $old) {
+              gh release delete-asset $tag $name --yes
+              if ($LASTEXITCODE) { throw "removing old asset $name failed" }
+            }
+          }
+          "Uploaded $($files.Name -join ', ') to draft release $tag"
+
+      # Pull requests and runs on other branches only need the smoke test;
+      # the artifact is a short-lived convenience, so a full storage quota
+      # doesn't fail the run.
+      - uses: actions/upload-artifact@v4
+        if: steps.version.outputs.channel == 'artifact'
+        continue-on-error: true
+        with:
+          name: OwnLens-${{ steps.version.outputs.version }}
+          path: |
+            installer/build/out/OwnLens-Setup-*.exe
+            installer/build/out/OwnLens-Setup-*.exe.sha256
+            installer/build/out/OwnLens-Portable-*.zip
+            installer/build/out/OwnLens-Portable-*.zip.sha256
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Upload smoke-test logs
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-smoke-logs
+          path: ${{ runner.temp }}/smoke-logs
+          if-no-files-found: ignore
+          retention-days: 7

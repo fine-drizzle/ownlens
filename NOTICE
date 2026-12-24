@@ -1,0 +1,48 @@
+OwnLens
+Copyright 2026 OwnLens contributors
+
+This product includes software developed as part of the following projects.
+Apache-2.0 requires that this notice travel with redistributions; see LICENSE.
+
+  OpenCLIP (MIT)
+  Copyright (c) 2012-2021 Gabriel Ilharco, Mitchell Wortsman, Ross Wightman,
+  Cade Gordon, Nicholas Carlini, Rohan Taori, Achal Dave, Vaishaal Shankar,
+  John Miller, Hongseok Namkoong, Hannaneh Hajishirzi, Ali Farhadi,
+  Ludwig Schmidt
+  https://github.com/mlfoundations/open_clip
+
+  MMPose and MMDeploy (Apache-2.0)
+  Copyright 2018-2020 OpenMMLab
+  https://github.com/open-mmlab/mmpose
+  https://github.com/open-mmlab/mmdeploy
+
+  rtmlib (Apache-2.0)
+  https://github.com/Tau-J/rtmlib
+
+  InsightFace (MIT for the code; the pretrained weights this project can
+  download are licensed for non-commercial research only — see
+  docs/MODEL-LICENSES.md)
+  https://github.com/deepinsight/insightface
+
+  React and ReactDOM v18.3.1 (MIT)
+  Copyright (c) Facebook, Inc. and its affiliates.
+  Copyright (c) Meta Platforms, Inc. and affiliates.
+  https://github.com/facebook/react
+  (react-dom.min.js also embeds a Modernizr 3.0.0pre custom build under MIT.)
+
+  htm (Apache-2.0)
+  Copyright 2018 Google Inc. / Jason Miller and htm contributors
+  https://github.com/developit/htm
+
+Third-party frontend libraries redistributed in static/vendor/ carry their full
+copyright notices and license terms in static/vendor/LICENSES.txt.
+
+Fonts redistributed in static/vendor/fonts/ are licensed under the SIL Open
+Font License 1.1. Their copyright notices and the full license text are in
+static/vendor/fonts/OFL.txt, which must ship alongside those files.
+
+
+This project downloads machine-learning model weights onto the user's machine
+at runtime but redistributes none of them. Those weights carry their own
+licenses — including non-commercial restrictions on some models that are
+enabled by default. docs/MODEL-LICENSES.md is the full table.

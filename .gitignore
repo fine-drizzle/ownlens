@@ -1,0 +1,34 @@
+# Private data (never commit)
+data/
+data-test/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.lisenc
+
+# Environment & runtime artifacts
+.venv/
+venv/
+.uv/
+logs/
+dist/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Editors & OS files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Local test media & scratch outputs
+test_img/
+/cpu.json
+/gpu.json
+/work/
+.pytest_cache/
+
+# Installer build output (installer\build.ps1)
+installer/build/

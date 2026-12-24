@@ -1,0 +1,43 @@
+"""Domain FastAPI routers split out from app.main."""
+
+from . import (
+    auth,
+    collections,
+    composition,
+    faces,
+    jobs,
+    library,
+    maintenance,
+    models,
+    moments,
+    neighborhood,
+    pose,
+    regions,
+    search,
+    settings,
+    shell,
+    tags,
+    uploads,
+    videos,
+)
+
+ALL_ROUTERS = (
+    auth.router,
+    settings.router,
+    models.router,
+    jobs.router,
+    library.router,
+    uploads.router,
+    search.router,
+    neighborhood.router,
+    composition.router,
+    regions.router,
+    pose.router,
+    faces.router,
+    tags.router,
+    collections.router,
+    moments.router,
+    videos.router,
+    maintenance.router,
+    shell.router,
+)

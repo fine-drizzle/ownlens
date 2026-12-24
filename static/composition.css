@@ -1,0 +1,165 @@
+/* 組合搜尋條件與播放器/詳細檢視共用元件樣式。token 一律用 styles.css 的,不另開色。 */
+
+/* ---------- 槽內圖框與人物框 ---------- */
+.comp-fit { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+.comp-fit img { display: block; width: auto; height: auto; max-width: 100%; max-height: 168px; }
+/* 人物/人臉框:bbox 是 0..1 正規化,直接用百分比疊在圖上。 */
+.comp-box {
+  position: absolute; min-width: 0; min-height: 0; padding: 0; box-sizing: border-box;
+  background: transparent; border: 2px solid color-mix(in srgb, #fff 55%, transparent);
+  border-radius: 3px; box-shadow: 0 0 0 1px rgba(8, 9, 11, .7); cursor: pointer; line-height: 1;
+}
+.comp-box:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: var(--color-accent-300); }
+.comp-box.picking { border-color: var(--warn); animation: comp-pulse 1.4s var(--ease-out) infinite alternate; }
+.comp-box.on { border-color: var(--accent); background: transparent; animation: none; }
+.comp-box > span {
+  position: absolute; top: -18px; left: -2px; max-width: 120px; overflow: hidden; padding: 1px 5px;
+  color: var(--on-media); background: var(--on-media-bg-strong); border-radius: 3px 3px 3px 0;
+  font-size: 9.5px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis;
+}
+.comp-box.picking > span { background: var(--warn); color: #12131f; }
+.comp-box.on > span { background: var(--accent); color: #12131f; }
+:root[data-theme="light"] .comp-box.picking > span { color: #fff; }
+@keyframes comp-pulse { from { box-shadow: 0 0 0 1px rgba(8, 9, 11, .7); } to { box-shadow: 0 0 0 1px rgba(8, 9, 11, .7), 0 0 0 4px color-mix(in srgb, var(--warn) 35%, transparent); } }
+.comp-unit-chip { min-height: 24px; padding: 2px 9px; font-size: 11.5px; border-color: color-mix(in srgb, var(--warn) 45%, transparent); color: var(--warn); }
+.comp-unit-chip:hover { background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.comp-more { display: flex; justify-content: center; padding: 6px 0 12px; }
+
+/* ---------- 「用這張的…」五顆按鈕(詳細檢視、結果卡、播放器共用) ---------- */
+.comp-add { display: flex; flex-wrap: wrap; gap: 5px; }
+.comp-add-btn {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 2px 8px;
+  color: var(--text-soft); font-size: 11.5px; border-color: var(--border);
+}
+.comp-add-btn:not(:disabled):hover { color: var(--accent); border-color: var(--color-accent-700); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.comp-add-btn.on { color: var(--color-accent-100); background: var(--color-accent-800); border-color: transparent; }
+.comp-add-btn b { font-weight: 600; }
+.comp-add-note { width: 100%; color: var(--color-neutral-500); font-size: 10.5px; }
+.comp-add-note.err { color: var(--bad); }
+.comp-add.compact .comp-add-btn { flex: 1 1 calc(50% - 5px); justify-content: flex-start; }
+
+/* ---------- 播放器裡的抽樣幀面板 ---------- */
+.comp-frame {
+  flex: 0 0 auto; display: flex; flex-direction: column; gap: 3px; padding: 0; min-height: 0;
+  background: transparent; border: 0; border-radius: 0;
+}
+.comp-frame:hover { background: transparent; }
+.comp-frame:active { transform: none; }
+.comp-frame img { display: block; width: 78px; height: 70px; object-fit: cover; border: 2px solid transparent; border-radius: var(--radius-sm); }
+.comp-frame.selected img { border-color: var(--accent); }
+.comp-frame span { color: var(--color-neutral-400); font: 400 10px/1.3 var(--mono); text-align: center; }
+.comp-frame.selected span { color: var(--accent); }
+
+/* ---------- 挑參考的對話框 ---------- */
+.comp-picker-backdrop { align-items: center; justify-content: center; padding: 24px; }
+.comp-picker {
+  display: flex; flex-direction: column; width: min(1040px, calc(calc(100 * var(--vw)) - 48px));
+  max-height: calc(calc(100 * var(--dvh)) - 48px); overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); animation: modalIn var(--dur-3) var(--ease-out);
+}
+.comp-picker-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--hair); }
+.comp-picker-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.comp-picker-title strong { overflow: hidden; font-size: 14px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+.comp-picker-body { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 12px 16px 16px; overflow-y: auto; overscroll-behavior: contain; }
+.comp-picker-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.comp-picker-bar input[type=search] { flex: 1 1 220px; min-width: 0; }
+.comp-picker-bar .btn-primary { font-size: 12px; }
+.comp-jump { display: flex; gap: 6px; }
+.comp-jump input { width: 110px; min-height: 30px; font-size: 12px; }
+.comp-jump button { font-size: 12px; }
+.comp-reuse { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.comp-reuse-chip {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 3px 9px 3px 3px;
+  font-size: 11.5px; border-color: var(--border);
+}
+.comp-reuse-chip img { width: 24px; height: 24px; object-fit: cover; border-radius: 3px; }
+.comp-reuse-chip small { color: var(--color-neutral-500); font-size: 10px; }
+.comp-pick-grid { --tile-min: 132px; }
+.comp-pick-card { display: block; width: 100%; min-height: 0; }
+.comp-pick-card:hover { background: var(--panel); }
+.comp-pick-card .meta { opacity: 1; }
+.comp-frame-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.comp-frame-grid .comp-frame { width: 100%; }
+.comp-frame-grid .comp-frame img { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.comp-frame-grid .comp-frame:hover img { border-color: var(--color-accent-600); }
+
+/* ---------- 圖庫「圖片相似」popover ---------- */
+.v2-fpop:has(.sim-group) { width: 336px; }
+.sim-group-head { display: flex; align-items: center; gap: 8px; }
+.sim-apply-label { color: var(--color-neutral-400); font-size: 11px; }
+.sim-group-head .switch:disabled { opacity: .45; cursor: not-allowed; }
+.sim-slots { display: flex; flex-direction: column; gap: 6px; }
+.sim-slot {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 9px; align-items: start;
+  padding: 5px; border: 1px solid var(--hair); border-radius: var(--radius-sm);
+  transition: border-color var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out);
+}
+.sim-slot.vacant {
+  width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  border-style: dashed; border-color: var(--color-neutral-800);
+}
+.sim-slot.vacant:hover { border-color: var(--color-accent-700); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+body.lis-dragging-ref .sim-slot { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.sim-slot.over { border-color: var(--accent); border-style: solid; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.sim-slot.unusable, .sim-slot.stale { border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.sim-slot.needs_subject { border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
+.sim-slot-thumb {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 64px; height: 64px; overflow: visible; background: var(--surface-2); border-radius: 3px; cursor: grab;
+}
+.sim-slot.vacant .sim-slot-thumb { height: 36px; cursor: default; background: transparent; color: var(--color-neutral-600); font-size: 18px; }
+.sim-slot-thumb .comp-fit img { max-width: 64px; max-height: 64px; }
+.sim-slot.unusable .comp-fit img, .sim-slot.stale .comp-fit img { filter: grayscale(1); opacity: .55; }
+.sim-slot-thumb .comp-box > span { display: none; }
+.sim-slot-ts {
+  position: absolute; left: 2px; bottom: 2px; padding: 0 4px; border-radius: 3px;
+  color: var(--on-media); background: var(--on-media-bg);
+  font: 400 9.5px/1.5 var(--mono);
+}
+.sim-slot-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sim-slot-head { display: flex; align-items: center; gap: 5px; min-height: 18px; font-size: 12px; }
+.sim-slot-head strong { font-family: var(--font-heading); font-weight: 500; font-size: 12px; }
+.sim-slot-head .v2-icon-x { width: 24px; height: 24px; min-height: 0; }
+.sim-slot-note { color: var(--color-neutral-600); font-size: 10.5px; }
+.sim-slot-name { overflow: hidden; color: var(--color-neutral-400); font: 400 10.5px/1.4 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.sim-slot-status { color: var(--color-neutral-400); font-size: 10.5px; line-height: 1.35; }
+.sim-slot-status.warn { color: var(--warn); }
+.sim-slot-status.bad { color: var(--bad); }
+.sim-slot-body .loading-indicator { font-size: 10.5px; }
+.sim-slot-units { display: flex; flex-wrap: wrap; gap: 4px; }
+.sim-slot-units .comp-unit-chip { min-height: 20px; padding: 1px 7px; font-size: 10.5px; }
+.sim-slot-link { align-self: flex-start; min-height: 0; padding: 1px 0; font-size: 10.5px; }
+.sim-warn { color: var(--warn); }
+.sim-scrub { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 5px; padding-top: 4px; }
+.sim-scrub video { width: 100%; max-height: 150px; background: #000; border-radius: 3px; }
+.sim-scrub-bar { display: flex; align-items: center; gap: 7px; }
+.sim-scrub-bar input[type=range] { flex: 1; min-width: 0; }
+.sim-scrub-t { color: var(--color-neutral-300); font: 400 10.5px/1 var(--mono); }
+.sim-scrub-acts { display: flex; gap: 6px; }
+.sim-scrub-err { color: var(--color-neutral-400); font-size: 10.5px; line-height: 1.5; }
+.v2-chip.accent { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+/* ---------- 窄螢幕 ---------- */
+@media (max-width: 680px) {
+  .comp-picker-backdrop { padding: 8px; }
+  .comp-picker { width: calc(calc(100 * var(--vw)) - 16px); max-height: calc(calc(100 * var(--dvh)) - 16px); border-radius: var(--radius-md); }
+  .comp-picker-body { padding: 10px 12px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .comp-box.picking { animation: none; }
+}
+.sim-recipes { display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--border); margin-top:8px; padding-top:10px; font-size:12px; }
+.sim-recipe-actions { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+.sim-recipes button { min-height:28px; font:inherit; padding:4px 9px; }
+.sim-recipe-picker { display:flex; flex-direction:column; gap:4px; color:var(--muted); font-size:11px; }
+.sim-recipe-picker select { width:100%; max-width:100%; }
+.sim-recipe-scope { display:flex; flex-wrap:wrap; align-items:center; gap:6px; color:var(--muted); font-size:11px; }
+.sim-recipe-msg { margin:0; color:var(--muted); font-size:11.5px; line-height:1.45; }
+.sim-recipe-origin { display:flex; align-items:center; gap:8px; }
+.sim-recipe-origin img { width:60px; height:45px; object-fit:contain; }
+.sim-direction { font-size:11px; margin-top:5px; }
+.sim-direction select { max-width:100%; }
+.sim-direction input { width:50px; }
+.recipe-name-dialog { width:min(480px,calc(100 * var(--vw) - 32px)); }
+.recipe-name-dialog input { min-height:40px; width:100%; }

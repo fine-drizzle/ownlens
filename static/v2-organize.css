@@ -1,0 +1,204 @@
+/* 介面 V2「整理」頁樣式(design_handoff_local_image_search_v2 §「整理」)。
+   只放這頁新增的東西;二級分頁列本身的樣式在 v2.css(.v2-subtabs / .v2-subtab)。
+   顏色一律走 token,深／淺主題都要能看。 */
+
+.v2o-body {
+  max-width: 1240px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 26px 60px;
+}
+
+.v2o-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.v2o-loading { padding: 40px 0; text-align: center; color: var(--color-neutral-500); font-size: 12.5px; }
+.v2o-scrim { position: fixed; inset: 0; z-index: 60; }
+.v2o-menu {
+  position: absolute; right: 0; top: 26px; z-index: 61; min-width: 156px;
+  display: flex; flex-direction: column; gap: 1px; padding: 5px;
+  border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+.v2o-menu button {
+  display: flex; width: 100%; min-height: 0; padding: 6px 8px;
+  border: 0; border-radius: var(--radius-sm); background: transparent;
+  color: var(--color-neutral-200); font-size: 12px; text-align: left; white-space: nowrap;
+}
+.v2o-menu button:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.v2o-menu-danger { color: var(--bad) !important; }
+.v2o-menu-danger:hover { background: color-mix(in srgb, var(--bad) 12%, transparent) !important; }
+
+/* 共用分段篩選器 */
+.v2o-seg {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px;
+  border-radius: var(--radius-md); background: var(--panel); border: 1px solid var(--hair);
+}
+.v2o-seg button {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 3px 10px;
+  border: 0; border-radius: calc(var(--radius-md) - 2px); background: transparent;
+  color: var(--color-neutral-400); font-size: 12px;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+.v2o-seg button span { font-size: 11px; opacity: .75; font-variant-numeric: tabular-nums; }
+.v2o-seg button:hover { color: var(--text); }
+.v2o-seg button.on { background: var(--color-accent-900); color: var(--color-accent-100); font-weight: 500; }
+/* ---------- 重複 ---------- */
+.v2o-dups, .v2o-trash { display: flex; flex-direction: column; gap: 14px; }
+.v2o-summary-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+}
+.v2o-stat {
+  display: flex; flex-direction: column; gap: 3px; padding: 11px 14px;
+  border-radius: var(--radius-md); background: var(--panel); border: 1px solid var(--hair);
+}
+.v2o-stat span { font-size: 11px; color: var(--color-neutral-500); }
+.v2o-stat b { font-family: var(--font-heading); font-size: 20px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.v2o-stat b.is-accent { color: var(--accent); }
+.v2o-stat b.is-ok { color: var(--ok); }
+
+.v2o-dupgroups { display: flex; flex-direction: column; gap: 14px; }
+.v2o-dupgroup {
+  display: flex; flex-direction: column; gap: 11px;
+  padding: 13px 15px; border-radius: var(--radius-md);
+  background: var(--panel); border: 1px solid var(--hair);
+}
+.v2o-dupgroup-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.v2o-dupgroup-head strong { font-family: var(--font-heading); font-weight: 600; font-size: 13.5px; color: var(--text); }
+.v2o-dup-note { color: var(--color-neutral-500); font-size: 12px; }
+.v2o-duptype {
+  flex: none; padding: 2px 8px; border: 1px solid var(--hair); border-radius: 999px;
+  font-size: 11px; line-height: 1.5; font-weight: 500;
+}
+.v2o-duptype.is-exact { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.v2o-duptype.is-similar { color: var(--color-neutral-400); }
+
+.v2o-dupfiles {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+}
+.v2o-dupfile {
+  position: relative; display: flex; flex-direction: column;
+  padding: 0; border-radius: var(--radius-md); overflow: hidden;
+  background: var(--bg); color: inherit; font-family: inherit; text-align: left;
+  border: 1.5px solid var(--hair);
+  transition: border-color var(--dur-1) var(--ease-out), opacity var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.v2o-dupfile:hover { border-color: var(--color-accent-700); transform: translateY(-1px); }
+.v2o-dupfile.keep { border-color: var(--ok); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ok) 35%, transparent); }
+.v2o-dupfile.drop { opacity: .82; }
+.v2o-dupfile.drop:hover { opacity: 1; }
+.v2o-dupselect {
+  display: flex; flex-direction: column; width: 100%; padding: 0; min-height: 0;
+  border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit;
+  text-align: left; cursor: pointer;
+}
+.v2o-dupselect:hover { background: transparent; }
+.v2o-dupthumb { aspect-ratio: 4 / 3; width: 100%; overflow: hidden; background: var(--surface-2); }
+.v2o-dupfile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.v2o-dupmeta { display: flex; flex-direction: column; gap: 3px; padding: 8px 9px 9px; min-width: 0; }
+.v2o-dupmeta b {
+  font: 500 11.5px/1.4 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--text);
+}
+.v2o-duppath {
+  font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.v2o-dupspec { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.v2o-dupmeta small { color: var(--color-neutral-400); font-size: 11px; font-variant-numeric: tabular-nums; }
+.v2o-besttag {
+  padding: 0 5px; border-radius: 3px; font-size: 10px; font-weight: 600; line-height: 1.6;
+  background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--color-accent-200);
+}
+.v2o-keepbadge {
+  position: absolute; right: 7px; top: 7px; padding: 2px 8px; border-radius: 999px; pointer-events: none;
+  font-size: 10.5px; font-weight: 600;
+}
+.v2o-keepbadge.is-keep {
+  background: var(--ok); color: #091714;
+}
+.v2o-keepbadge.is-drop {
+  background: var(--on-media-bg); color: var(--on-media-soft);
+  border: 1px solid color-mix(in srgb, var(--on-media) 18%, transparent);
+}
+.v2o-dupzoom {
+  position: absolute; left: 7px; top: 7px; z-index: 2;
+  min-height: 0; padding: 2px 7px; border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--on-media) 24%, transparent);
+  background: var(--on-media-bg); color: var(--on-media); font-size: 10.5px; line-height: 1.5;
+}
+.v2o-dupzoom:hover { background: var(--on-media-bg-strong); }
+
+/* ---------- 回收桶 ---------- */
+.v2o-urgent-text { color: var(--warn); font-weight: 600; }
+.v2o-trash-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.v2o-trash-search { flex: 1 1 200px; max-width: 320px; min-height: 34px; font-size: 12.5px; }
+.v2o-trash-sort { min-height: 34px; font-size: 12px; }
+.v2o-trash-selbar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 12px; border-radius: var(--radius-md);
+  background: var(--color-accent-900); border: 1px solid var(--color-accent-700);
+  color: var(--color-accent-100); font-size: 12.5px;
+}
+
+.v2o-trashgrid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)); }
+.v2o-trashcard {
+  position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-md);
+  overflow: hidden; background: var(--surface-2); border: 1.5px solid var(--hair);
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.v2o-trashcard:hover { border-color: var(--color-neutral-600); transform: translateY(-1px); }
+.v2o-trashcard.is-sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.v2o-trashimg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.v2o-trashcard .media-placeholder { width: 100%; height: 100%; }
+
+.v2o-trashcheck {
+  position: absolute; left: 7px; top: 7px; z-index: 3;
+  width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  border: 1.5px solid color-mix(in srgb, var(--on-media) 65%, transparent);
+  background: var(--on-media-bg); color: #12131f;
+  opacity: 0; transition: opacity var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.v2o-trashcard:hover .v2o-trashcheck,
+.v2o-trashgrid.has-sel .v2o-trashcheck,
+.v2o-trashcheck.on { opacity: 1; }
+.v2o-trashcheck.on { background: var(--accent); border-color: var(--accent); color: #12131f; }
+
+.v2o-trashleft {
+  position: absolute; left: 34px; top: 7px; z-index: 2;
+  padding: 1px 6px; border-radius: 999px; font: 500 10px/1.6 var(--mono);
+  color: var(--on-media); background: var(--on-media-bg);
+}
+.v2o-trashleft.is-urgent { background: color-mix(in srgb, var(--bad) 85%, #000); color: #fff4f3; }
+.v2o-trashkind {
+  position: absolute; right: 7px; top: 7px; z-index: 2;
+  padding: 1px 6px; border-radius: 999px; font: 400 10px/1.6 var(--mono);
+  color: var(--on-media); background: var(--on-media-bg);
+}
+.v2o-trashfoot {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; align-items: flex-end; gap: 6px; padding: 20px 8px 7px;
+  background: linear-gradient(transparent, var(--on-media-bg-strong));
+}
+.v2o-trashmeta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.v2o-trashname {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--on-media); font-size: 11px; font-family: var(--mono);
+}
+.v2o-trashsize { color: var(--on-media-soft); font-size: 10px; font-variant-numeric: tabular-nums; opacity: .85; }
+.v2o-trashfoot .btn-ghost {
+  flex: none; min-height: 26px; padding: 0 9px; font-size: 11px; color: var(--on-media);
+  background: color-mix(in srgb, var(--on-media) 12%, transparent);
+}
+.v2o-trashfoot .btn-ghost:hover { background: color-mix(in srgb, var(--on-media) 24%, transparent); }
+
+@media (max-width: 900px) {
+  .v2o-body { padding: 14px 14px 44px; }
+  .v2o-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v2o-dupgroup-head { flex-wrap: wrap; }
+}
+@media (hover: none) {
+  .v2o-trashcheck { opacity: .9; width: 28px; height: 28px; }
+  .v2o-trashleft { left: 40px; }
+}
