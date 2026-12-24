@@ -150,7 +150,7 @@ jobs:
       # Pull requests and runs on other branches only need the smoke test;
       # the artifact is a short-lived convenience, so a full storage quota
       # doesn't fail the run.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.version.outputs.channel == 'artifact'
         continue-on-error: true
         with:
@@ -166,7 +166,7 @@ jobs:
       - name: Upload smoke-test logs
         if: failure()
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: installer-smoke-logs
           path: ${{ runner.temp }}/smoke-logs
