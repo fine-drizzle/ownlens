@@ -40,7 +40,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # A v* tag builds that release and must match app/__init__.py; anything
       # else is a dev build named after the commit.
