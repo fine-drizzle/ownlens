@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OwnLens — 100% Offline Local Photo &amp; Video Search (Semantic, Pose &amp; Moment Search)</title>
+  <meta name="description" content="Search local photos and exact video moments 100% offline. Describe scenes in English, Chinese, or Japanese, pause any video for instant similarity, or mix pose, clothing, and scene references. Zero cloud, no Docker.">
+  <meta name="theme-color" content="#161826">
+  <link rel="canonical" href="https://fine-drizzle.github.io/ownlens/">
+  <link rel="icon" type="image/x-icon" href="icons/app.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OwnLens">
+  <meta property="og:url" content="https://fine-drizzle.github.io/ownlens/">
+  <meta property="og:title" content="OwnLens — 100% Offline Local Photo &amp; Video Search">
+  <meta property="og:description" content="Find any photo or exact video moment on your drive by describing it, pose, clothing, scene, or multi-photo mix. Zero cloud, no Docker.">
+  <meta property="og:image" content="https://fine-drizzle.github.io/ownlens/media/og-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="OwnLens offline local photo and video search interface overview">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OwnLens — 100% Offline Local Photo &amp; Video Search">
+  <meta name="twitter:description" content="Search local photos and exact video moments offline with SigLIP2, DINOv2, and RTMPose. Zero cloud, no Docker.">
+  <meta name="twitter:image" content="https://fine-drizzle.github.io/ownlens/media/og-preview.png">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "OwnLens",
+        "description": "100% offline local photo and video search application. Find any photo or exact video moment by describing what happens in it, pausing a video for instant visual similarity, or mixing pose, clothing, and scene references without cloud uploads or Docker.",
+        "url": "https://fine-drizzle.github.io/ownlens/",
+        "downloadUrl": "https://github.com/fine-drizzle/ownlens/releases",
+        "codeRepository": "https://github.com/fine-drizzle/ownlens",
+        "softwareVersion": "0.1.0",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Windows, macOS, Linux",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "inLanguage": ["en", "zh-Hant", "zh-Hans", "ja"],
+        "screenshot": "https://fine-drizzle.github.io/ownlens/media/og-preview.png"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does OwnLens upload any photos, videos, or telemetry?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. OwnLens runs completely locally on your computer. The only outbound network traffic happens when you choose to download AI model weights on first setup or enable an optional feature. There is no account, no cloud sync, and no telemetry."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need Docker, WSL, or a separate database server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Windows users can download the standalone installer (OwnLens-Setup-0.1.0.exe) or portable zip and launch directly. OwnLens uses local SQLite storage and never moves, renames, or alters your original folders."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can OwnLens run without an NVIDIA GPU?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. OwnLens automatically detects NVIDIA CUDA when available and falls back to CPU PyTorch otherwise. It works smoothly on CPU for searching and browsing, and you can switch to lighter models like rtmpose_m in config/pose_config.yaml for faster CPU indexing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is OwnLens different from Immich, Google Photos, or digiKam?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cloud apps like Google Photos upload your files to remote servers. Immich is great for self-hosted server stacks but requires Docker and Postgres. OwnLens is a zero-setup local desktop tool focused on deep search: exact video-moment search, paused-frame similarity, pose/clothing/scene composition, and self-learning custom tags."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which languages can I search in?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "OwnLens ships with SigLIP2-B16 by default, so you can describe scenes in English, Traditional Chinese, Simplified Chinese, or Japanese. The user interface and README are available in all four languages."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav-row">
+      <a class="brand" href="#top" aria-label="OwnLens home">
+        <img src="icons/icon-192.png" width="28" height="28" alt="OwnLens icon">
+        <span>OwnLens</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#compare">Compare</a>
+        <a href="#privacy">Privacy &amp; Models</a>
+        <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="nav-gh" href="https://github.com/fine-drizzle/ownlens" rel="noopener">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/fine-drizzle/ownlens/releases" rel="noopener">Download v0.1.0</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Open Source · Apache-2.0 · Zero Cloud</p>
+          <h1>Offline local photo &amp; video search, built for your own drive.</h1>
+          <p class="hero-lead">
+            Find any photo or exact video moment by describing what happens in it—in English, Chinese, or Japanese. Pause any video for instant visual similarity, or mix pose, clothing, and scene references. No cloud uploads, no Docker, and your original folders stay untouched.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/fine-drizzle/ownlens/releases" rel="noopener">Download Windows Release</a>
+            <a class="btn btn-secondary" href="https://github.com/fine-drizzle/ownlens" rel="noopener">View Source on GitHub</a>
+          </div>
+          <ul class="hero-meta" aria-label="Key specifications">
+            <li>100% Local</li>
+            <li>Windows / macOS / Linux</li>
+            <li>English · 繁中 · 简中 · 日本語</li>
+            <li>No Docker required</li>
+          </ul>
+        </div>
+
+        <div class="hero-media">
+          <div class="media-frame">
+            <video autoplay muted loop playsinline controls preload="metadata" poster="media/og-preview.png" aria-label="OwnLens 18-second silent overview">
+              <source src="media/ownlens.mp4" type="video/mp4">
+              <img src="media/og-preview.png" width="1280" height="640" alt="OwnLens interface overview">
+            </video>
+          </div>
+          <p class="media-caption">18-second silent overview · desktop window &amp; browser UI</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-label">Capabilities</p>
+          <h2>Built for libraries that outgrew filenames.</h2>
+          <p>
+            Once photos, screenshots, and videos pass a few thousand files, everything looks like <code class="mono">IMG_4821.jpg</code>. OwnLens indexes locally on your hardware so you can search by memory, frame, pose, outfit, or printed text.
+          </p>
+        </div>
+
+        <div class="feature-stack">
+          <article class="feature-row">
+            <div class="feature-copy">
+              <span class="feature-num">01 / VIDEO &amp; MOMENTS</span>
+              <h3>Jump to the exact second and bookmark reusable moments.</h3>
+              <p>
+                Search videos by describing the scene and OwnLens lands directly on the matching timestamp instead of just the filename. Save frames or loopable clips as Moments, then search hundreds or thousands of saved moments by name or visual description.
+              </p>
+              <ul class="feature-points">
+                <li>Adaptive frame sampling and automatic video chapters</li>
+                <li>Cross-media viewer with seamless photo and video stepping</li>
+                <li>Full keyboard control with quick-jump timeline strip</li>
+              </ul>
+              <a class="text-link" href="https://github.com/fine-drizzle/ownlens/blob/main/docs/VIDEO-AND-MOMENTS.md" rel="noopener">Read the Video &amp; Moments guide</a>
+            </div>
+            <div class="feature-visual">
+              <div class="shot-frame">
+                <img src="media/ui-moments-instant-search.webp" loading="lazy" width="1280" height="720" alt="Paused video card saving a moment and searching visually similar media">
+              </div>
+            </div>
+          </article>
+
+          <article class="feature-row flip">
+            <div class="feature-copy">
+              <span class="feature-num">02 / POSE &amp; COMPOSITION</span>
+              <h3>Pause any video for instant similarity—or mix up to five references.</h3>
+              <p>
+                Drag any external image onto the search bar without adding it to your library, or pause a video at any second for live similarity. Go beyond generic matches by isolating pose, clothing, background scene, or person.
+              </p>
+              <ul class="feature-points">
+                <li>Combine pose from Photo A, scene from Photo B, and outfit from Photo C</li>
+                <li>2D bone-direction and joint-angle scoring via RTMPose</li>
+                <li>Save reusable Search Recipes and explore neighbors on the Visual Axis Map</li>
+              </ul>
+              <a class="text-link" href="https://github.com/fine-drizzle/ownlens/blob/main/docs/SIMILARITY-AND-COMPOSITION.md" rel="noopener">Read the Similarity &amp; Composition guide</a>
+            </div>
+            <div class="feature-visual">
+              <div class="shot-frame">
+                <img src="media/ui-similarity-compose.webp" loading="lazy" width="1280" height="720" alt="Multi-reference composition search combining pose, scene, and clothing">
+              </div>
+            </div>
+          </article>
+
+          <article class="feature-row">
+            <div class="feature-copy">
+              <span class="feature-num">03 / SEARCH &amp; FILTERS</span>
+              <h3>Stackable filters, optional OCR, and safe-mode controls.</h3>
+              <p>
+                Combine natural-language queries with live match counts across people, headcount, dates, folders, albums, media types, and saved presets. Opt in to text-in-image OCR for screenshots and receipts, or optional exposure filtering with one-click safe mode.
+              </p>
+              <ul class="feature-points">
+                <li>Multilingual semantic search via SigLIP2-B16 (EN / ZH / JA)</li>
+                <li>Headcount filters (1, 2, 3+) and date scrubber timeline</li>
+                <li>Opt-in NudeNet safe-mode and explicitness search</li>
+              </ul>
+              <a class="text-link" href="https://github.com/fine-drizzle/ownlens/blob/main/docs/SEARCH-AND-FILTERS.md" rel="noopener">Read the Search &amp; Filters guide</a>
+            </div>
+            <div class="feature-visual">
+              <div class="shot-frame">
+                <img src="media/ui-powerful-filters.webp" loading="lazy" width="1280" height="720" alt="Unified filter panel with people, headcount, custom tags, safe mode, and smart albums">
+              </div>
+            </div>
+          </article>
+
+          <article class="feature-row flip">
+            <div class="feature-copy">
+              <span class="feature-num">04 / SMART ALBUMS &amp; TAGS</span>
+              <h3>Albums that update themselves and tags that learn from examples.</h3>
+              <p>
+                Save any filter setup as a dynamic Smart Album so new matching media collects automatically. For manual albums, OwnLens suggests matching candidates from your library—and custom tags learn from just a few positive and negative labels.
+              </p>
+              <ul class="feature-points">
+                <li>Active-learning custom tags with review queue for mid-confidence items</li>
+                <li>One-click accept, reject, or skip album recommendations</li>
+                <li>Duplicate review and 30-day restorable trash bin</li>
+              </ul>
+              <a class="text-link" href="https://github.com/fine-drizzle/ownlens/blob/main/docs/ALBUMS-AND-TAGS.md" rel="noopener">Read the Smart Albums &amp; Tags guide</a>
+            </div>
+            <div class="feature-visual">
+              <div class="shot-frame">
+                <img src="media/ui-smart-albums-suggest.webp" loading="lazy" width="1280" height="720" alt="Smart album auto-collecting media alongside suggested additions for a manual album">
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="compare">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-label">Comparison</p>
+          <h2>How OwnLens compares to cloud and Docker alternatives.</h2>
+          <p>
+            OwnLens is built for people who want deep local search without uploading personal files or maintaining a server stack.
+          </p>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>What matters</th>
+                <th class="col-hl">OwnLens</th>
+                <th>Cloud Photo Apps</th>
+                <th>Docker Self-Hosted</th>
+                <th>Classic Local Viewers</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>100% on your drive, zero cloud</td>
+                <td class="col-hl st-yes">Offline local</td>
+                <td class="st-no">Uploaded remotely</td>
+                <td class="st-yes">Self-hosted</td>
+                <td class="st-yes">Local</td>
+              </tr>
+              <tr>
+                <td>Setup footprint</td>
+                <td class="col-hl st-yes">Installer or single script</td>
+                <td class="st-yes">Account signup</td>
+                <td class="st-mid">Docker + DB stack</td>
+                <td class="st-yes">Installer</td>
+              </tr>
+              <tr>
+                <td>Describe scene (EN / ZH / JA)</td>
+                <td class="col-hl st-yes">SigLIP2-B16 local</td>
+                <td class="st-yes">Cloud-processed</td>
+                <td class="st-yes">CLIP / ViT</td>
+                <td class="st-no">Filename &amp; date only</td>
+              </tr>
+              <tr>
+                <td>Video moments &amp; paused-frame similarity</td>
+                <td class="col-hl st-yes">Exact second + live frame</td>
+                <td class="st-mid">Rough matches</td>
+                <td class="st-no">Limited / none</td>
+                <td class="st-no">None</td>
+              </tr>
+              <tr>
+                <td>Pose, clothing &amp; 5-slot composition</td>
+                <td class="col-hl st-yes">Up to 5 references</td>
+                <td class="st-no">None</td>
+                <td class="st-no">None</td>
+                <td class="st-no">None</td>
+              </tr>
+              <tr>
+                <td>Self-learning custom tags</td>
+                <td class="col-hl st-yes">Label a few, auto-sort</td>
+                <td class="st-no">None</td>
+                <td class="st-no">Manual</td>
+                <td class="st-no">Manual</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="privacy">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-label">Privacy &amp; Architecture</p>
+          <h2>Local-first by design. Transparent model stack.</h2>
+          <p>
+            OwnLens never reorganizes your original folders, runs zero telemetry, and ships zero model weights inside the repository. Every direct model download is verified against pinned SHA-256 digests.
+          </p>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-panel">
+            <h3>Privacy &amp; desktop controls</h3>
+            <ul class="spec-list">
+              <li>
+                <strong>Read-only original folders</strong>
+                Thumbnails, embeddings, and the SQLite index stay inside local app data. Your media files are never modified or moved unless you explicitly delete to trash.
+              </li>
+              <li>
+                <strong>Quick lock &amp; LAN phone access</strong>
+                Desktop window mode includes a global lock hotkey, idle auto-lock, and optional password-protected home Wi-Fi access with QR code pairing.
+              </li>
+              <li>
+                <strong>Offline model packs &amp; diagnostics</strong>
+                Bundle downloaded weights with <code class="mono">scripts/pack-models.py</code> to move onto air-gapped PCs. Built-in system diagnostics run with no network call unless you opt in.
+              </li>
+              <li>
+                <strong>Pinned SHA-256 verification</strong>
+                Non-hub ONNX downloads are verified before extraction, before model load, and during offline packing.
+              </li>
+            </ul>
+          </div>
+
+          <div class="spec-panel">
+            <h3>On-device model stack</h3>
+            <ul class="spec-list">
+              <li>
+                <strong>Semantic search (default)</strong>
+                <code class="mono">timm/ViT-B-16-SigLIP2</code> (Apache-2.0) — multilingual English, Chinese, and Japanese queries.
+              </li>
+              <li>
+                <strong>Visual similarity &amp; axes (default)</strong>
+                <code class="mono">facebook/dinov2-base</code> (Apache-2.0) — visual neighborhood, scene, and clothing axes.
+              </li>
+              <li>
+                <strong>Pose &amp; headcount (default)</strong>
+                RTMPose + YOLOX via ONNX Runtime — configurable in <code class="mono">config/pose_config.yaml</code>.
+              </li>
+              <li>
+                <strong>Optional opt-in features (default off)</strong>
+                SAM 2.1 silhouettes (Apache-2.0), PP-OCRv6 text search (Apache-2.0), InsightFace people grouping (non-commercial weights), and NudeNet 640m exposure filter (AGPL-3.0 weights).
+              </li>
+            </ul>
+            <p class="spec-note">
+              Full upstream licenses, revision hashes, and SHA-256 fingerprints are documented in
+              <a class="text-link" href="https://github.com/fine-drizzle/ownlens/blob/main/docs/MODEL-LICENSES.md" rel="noopener">MODEL-LICENSES.md</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-label">Quick Start</p>
+          <h2>Up and running in minutes.</h2>
+          <p>Choose the packaged Windows build for zero-config setup, or run directly from source on Windows, macOS, or Linux.</p>
+        </div>
+
+        <div class="install-grid">
+          <div class="install-card">
+            <h3>Windows Installer &amp; Portable</h3>
+            <p>
+              Download <code class="mono">OwnLens-Setup-0.1.0.exe</code> (per-user install, no admin required) or <code class="mono">OwnLens-Portable-0.1.0.zip</code> from GitHub Releases. SHA-256 checksums are included with every release.
+            </p>
+            <a class="btn btn-primary" href="https://github.com/fine-drizzle/ownlens/releases" rel="noopener">Open Releases Page</a>
+          </div>
+
+          <div class="install-card">
+            <h3>Run from Source (Windows / macOS / Linux)</h3>
+            <p>
+              Bootstrap an isolated environment with automatic CPU or NVIDIA CUDA PyTorch detection and SHA-256-verified dependencies.
+            </p>
+            <pre class="code-block"><code>git clone https://github.com/fine-drizzle/ownlens.git
+cd ownlens
+# Windows: double-click run.bat (or: run.bat desktop)
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-label">FAQ</p>
+          <h2>Common questions.</h2>
+        </div>
+
+        <div class="faq-list">
+          <details open>
+            <summary>Does OwnLens upload any photos, videos, or telemetry?</summary>
+            <p>No. OwnLens runs completely locally on your computer. The only outbound network traffic happens when you choose to download AI model weights on first setup or enable an optional feature. There is no account, no cloud sync, and no telemetry.</p>
+          </details>
+          <details>
+            <summary>Do I need Docker, WSL, or a separate database server?</summary>
+            <p>No. Windows users can download the standalone installer (<code class="mono">OwnLens-Setup-0.1.0.exe</code>) or portable zip and launch directly. OwnLens uses local SQLite storage and never moves, renames, or alters your original folders.</p>
+          </details>
+          <details>
+            <summary>Can OwnLens run without an NVIDIA GPU?</summary>
+            <p>Yes. OwnLens automatically detects NVIDIA CUDA when available and falls back to CPU PyTorch otherwise. Searching and browsing work smoothly on CPU, and you can switch to lighter models like <code class="mono">rtmpose_m</code> in <code class="mono">config/pose_config.yaml</code> for faster CPU indexing.</p>
+          </details>
+          <details>
+            <summary>How is OwnLens different from Immich, Google Photos, or digiKam?</summary>
+            <p>Cloud apps like Google Photos upload your files to remote servers. Immich is great for self-hosted server stacks but requires Docker and Postgres. OwnLens is a zero-setup local desktop tool focused on deep search: exact video-moment search, paused-frame similarity, pose/clothing/scene composition, and self-learning custom tags.</p>
+          </details>
+          <details>
+            <summary>Which languages can I search in?</summary>
+            <p>OwnLens ships with SigLIP2-B16 by default, so you can describe scenes in English, Traditional Chinese, Simplified Chinese, or Japanese. The user interface and README are available in all four languages.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <img src="icons/icon-192.png" width="24" height="24" alt="OwnLens icon">
+          <span>OwnLens</span>
+        </a>
+        <p>Apache-2.0 open-source local photo and video search. Everything stays on your drive.</p>
+      </div>
+
+      <div class="footer-links">
+        <div class="footer-col">
+          <span>Project</span>
+          <a href="https://github.com/fine-drizzle/ownlens" rel="noopener">GitHub Repository</a>
+          <a href="https://github.com/fine-drizzle/ownlens/releases" rel="noopener">Releases (v0.1.0)</a>
+          <a href="https://github.com/fine-drizzle/ownlens/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>
+        </div>
+        <div class="footer-col">
+          <span>Docs</span>
+          <a href="https://github.com/fine-drizzle/ownlens/blob/main/docs/README.md" rel="noopener">Documentation Hub</a>
+          <a href="https://github.com/fine-drizzle/ownlens/blob/main/docs/MODEL-LICENSES.md" rel="noopener">Model Licenses</a>
+          <a href="https://github.com/fine-drizzle/ownlens/blob/main/SECURITY.md" rel="noopener">Security Policy</a>
+        </div>
+        <div class="footer-col">
+          <span>Languages</span>
+          <a href="https://github.com/fine-drizzle/ownlens/blob/main/README.md" rel="noopener">English</a>
+          <a href="https://github.com/fine-drizzle/ownlens/blob/main/README.zh-TW.md" rel="noopener">繁體中文</a>
+          <a href="https://github.com/fine-drizzle/ownlens/blob/main/README.zh-CN.md" rel="noopener">简体中文</a>
+          <a href="https://github.com/fine-drizzle/ownlens/blob/main/README.ja.md" rel="noopener">日本語</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

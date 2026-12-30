@@ -1,0 +1,69 @@
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "docs/media/**"
+      - "static/icons/**"
+      - "static/app.ico"
+      - "static/vendor/fonts/geist-*"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble static site
+        run: |
+          rm -rf _site
+          mkdir -p _site/media _site/icons _site/fonts
+          cp -r site/. _site/
+          cp docs/media/ownlens.mp4 \
+             docs/media/ownlens-preview.gif \
+             docs/media/ui-moments-instant-search.webp \
+             docs/media/ui-similarity-compose.webp \
+             docs/media/ui-powerful-filters.webp \
+             docs/media/ui-smart-albums-suggest.webp \
+             _site/media/
+          cp docs/media/ownlens-social-preview.png _site/media/og-preview.png
+          cp static/icons/icon-180.png \
+             static/icons/icon-192.png \
+             static/icons/icon-512.png \
+             static/app.ico \
+             _site/icons/
+          cp static/vendor/fonts/geist-latin-wght-normal.woff2 \
+             static/vendor/fonts/geist-latin-ext-wght-normal.woff2 \
+             static/vendor/fonts/geist-mono-latin-wght-normal.woff2 \
+             static/vendor/fonts/geist-mono-latin-ext-wght-normal.woff2 \
+             static/vendor/fonts/OFL.txt \
+             _site/fonts/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
