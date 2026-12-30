@@ -1,0 +1,86 @@
+name: Bug report
+description: Something does not work, an install failed, or the app misbehaves.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Install problems count as real bugs here, so please do report them.
+
+        **Please do not attach photos or videos from your own library.** Describe the problem in text, paste logs, or use screenshots of the UI that show placeholder or synthetic media only. Never attach explicit images, images of real people without their consent, or anything involving minors.
+
+        **Security vulnerabilities do not belong here.** Use the repository's Security tab, "Report a vulnerability" (see SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: App version or commit
+      description: The version shown on the first line of the diagnostics report (for example "v0.1.0"), or the commit hash if you cloned the repository (`git rev-parse --short HEAD`).
+      placeholder: "e.g. v0.1.0, or a commit hash like 7c3f495"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Press Win+R, run `winver`, and copy the version line.
+      placeholder: "e.g. Windows 11 23H2, build 22631"
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU
+      description: Your graphics card, or "none" if you only have integrated graphics.
+      placeholder: "e.g. NVIDIA RTX 3060 / none"
+    validations:
+      required: true
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: How did you install it?
+      options:
+        - Windows installer (OwnLens-Setup.exe)
+        - Portable zip (OwnLens-Portable.zip)
+        - run.bat from git clone
+        - Other (please describe below)
+    validations:
+      required: true
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Copy any error message exactly.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest list of steps that triggers the problem. Say whether it happens every time.
+      placeholder: |
+        1. Open Settings
+        2. ...
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics report
+      description: |
+        In the app, open Settings → Advanced → System diagnostics, press "Copy diagnostic report", and paste it here. It contains your Python/GPU/ffmpeg status, disk space and model status. It makes no network request unless you press the network test button.
+
+        The report may include folder paths. Edit out anything you do not want public.
+      render: text
+  - type: textarea
+    id: install_log
+    attributes:
+      label: Install log
+      description: |
+        If the problem is with installation or startup, attach or paste `logs\install.log` from the project folder (drag the file into this box, or paste the last 100 lines). Skip this if the app already starts and runs.
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Before you submit
+      options:
+        - label: I have not attached explicit images, images of real people without their consent, or any image involving minors.
+          required: true
+        - label: I searched existing issues and did not find this problem already reported.
+          required: true

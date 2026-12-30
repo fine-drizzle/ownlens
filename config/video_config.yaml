@@ -1,0 +1,139 @@
+# ============================================================
+# Video Sampling Configuration
+# ============================================================
+# Changes do NOT require a server restart — this file is reloaded whenever a
+# video-indexing job starts. (Already-indexed videos are not re-run
+# automatically; re-index them from the Videos page for changes to apply.)
+#
+# Sampling strategy = cheap low-res probe -> dynamic moment selection -> embedding dedup:
+#   1. Decode 96px grayscale probes at intervals; compare full-frame, border, and luma histograms;
+#   2. Reduce expensive-model density in stable spans and keep moments on both sides of view/background changes;
+#   3. Run embedding, pose, scene, clothing, etc. at native resolution only on selected keyframes.
+# (pyscenedetect was removed on 2026-07-12 — decoding the entire video was a major indexing bottleneck.)
+
+# ---------- Three sampling densities (UI: low/medium/high) — duration-adaptive ----------
+# Two anchors: 12s short clips get at least 3 frames; 1h videos use cap_at_1h_sec.
+# Intermediate durations follow a smooth power curve; >1h holds the minimum density.
+#
+# cap_at_1h_sec:      Primary density knob (seconds per frame for a 1h video).
+#                     Medium = 60 -> ~60 frames per hour.
+# short_interval_sec: Interval at the 12s anchor; the 3-frame minimum for short clips always applies.
+# dedup_cosine:       Dedup threshold for adjacent kept frames. Higher keeps more; lower drops more similar frames.
+#
+# (Legacy fallback: if a preset specifies frame_cap_sec without cap_at_1h_sec, fixed-interval mode is used.)
+# NOTE: Already-indexed videos do not automatically pick up new densities (resume skips them);
+#       clear the video's index on the Videos page and re-index to apply.
+presets:
+  低:
+    cap_at_1h_sec: 90.0
+    short_interval_sec: 4.0
+    dedup_cosine: 0.96
+  中:
+    cap_at_1h_sec: 60.0
+    short_interval_sec: 4.0
+    dedup_cosine: 0.97
+  高:
+    cap_at_1h_sec: 30.0
+    short_interval_sec: 2.0
+    dedup_cosine: 0.98
+
+# Short-clip density floor: take at least 3 timestamps when duration <= 12s.
+short_anchor_sec: 12.0
+short_min_frames: 3
+
+# Default selection for the web UI video-sampling-density dropdown (low|medium|high).
+# Must match one of the preset keys above; also configurable on the Settings page.
+default_preset: 中
+
+# ---------- Frame extraction and thumbnails ----------
+
+# Optional max long-side resize (px) when decoding sampled frames. **0 = no resize (default)**.
+#
+# 0 treats each sampled frame like a full photo: every consumer resizes to its own
+# target — pose 1024, clothing 640, sharpness 256, and each CLIP/DINO processor.
+# ffmpeg decodes at native resolution anyway (scale runs after decode), so decode
+# cost is identical; the only overhead is a larger mjpeg encode + pipe + PIL decode.
+#
+# This used to be 512 (chosen in 2026-07 when CLIP was the only consumer), which
+# quietly degraded every downstream axis — coarser video keypoints and systematic
+# clothing-score drift vs. 640px photos. Photos keep originals and resize per axis.
+#
+# Set non-zero only if the machine cannot keep up (degrades all consumers). Requires re-indexing.
+frame_max_side: 0
+
+# Max long side (px) for segment thumbnails; display only, unrelated to semantic quality.
+thumb_max_side: 384
+
+# Split long single-segment decodes (e.g., static long takes) into sub-segments no
+# longer than this many seconds for more frequent progress updates and cancellation checks.
+# Suggested tests: 60 / 120 (default).
+segment_chunk_sec: 120.0
+
+# adaptive_probe: default. Low-res probe first; run expensive models only on representative moments.
+# sparse_seek: legacy fixed interval; also the automatic fallback if adaptive probing fails.
+# sequential_decode: manual option for rare files that cannot seek reliably (much slower).
+sampling_strategy: adaptive_probe
+
+# Probes are cheap decision data — never written to video_frames or searchable.
+# 15s is the safety window for brief A->C->A changes; lower raises recall and seek count.
+adaptive_probe_interval_sec: 15.0
+
+# Multiplier applied to the preset interval for expensive representative frames in stable spans.
+adaptive_stable_multiplier: 2.0
+
+# Spans flagged as changing are binary-subdivided down to this interval.
+# Smaller values localize transitions more accurately but require more probes.
+adaptive_min_interval_sec: 2.0
+
+# Max long side of the 16:9 grayscale probe canvas. Coarse change detection only; never fed to models.
+adaptive_probe_max_side: 96
+
+# Three independent gates; exceeding any marks a possible view/background change.
+# Border MAD is intentionally more sensitive than global MAD because subjects usually
+# move in the center while borders reflect camera and background shifts.
+adaptive_global_mad: 0.20
+adaptive_border_mad: 0.16
+adaptive_hist_distance: 0.12
+
+# Safety cap for heavily edited videos. Maximum planned native-res/model frames
+# per hour; actual kept count after embedding dedup is usually lower.
+adaptive_max_selected_per_hour: 240
+
+# ---------- Motion blur ----------
+
+# Decode N consecutive frames after each seek and keep the sharpest (by Laplacian variance).
+# 1 = disabled (default). Seeking and process spawning dominate cost, so 3-5 adds
+# almost no time (5 frames at 30fps span only 0.16s, effectively the same moment).
+# Note: only reliable across consecutive frames of the SAME shot, so this picks the
+# best frame rather than discarding blurry shots outright (bokeh/soft focus is valid).
+# Suggested tests: 1 (default) / 3 / 5.
+sharpness_burst: 1
+
+# Sampling timestamps processed per ffmpeg invocation (each still uses a fast seek).
+# Process creation dominates sampling cost (100 frames on Windows meant 100 spawns).
+# Too high only reopens the same file repeatedly. Suggested tests: 1 (legacy) / 12 (default) / 24.
+seek_batch: 12
+
+# ---------- Search-time hit merging (effective immediately, no re-indexing) ----------
+
+# Within one video, merge adjacent matching frames separated by less than this many
+# seconds into a single hit segment. Higher yields fewer, longer segments; lower yields more.
+# Suggested tests: 5 / 10 (default) / 20.
+merge_gap_sec: 10.0
+
+# Within one video, if two matching frames are too similar (cosine above this value),
+# keep only the higher-scoring one. Unlike merge_gap_sec, this removes recurring
+# identical scenes minutes apart — the main cause of repetitive hits in one video.
+# Also distinct from preset dedup_cosine (which only compares against the previous
+# kept frame at index time); this compares all hits pairwise at query time.
+# 1.0 = disabled. Suggested tests: 0.92 (aggressive) / 0.95 (default) / 0.98 (near-duplicates only).
+hit_dedup_cosine: 0.95
+
+# Top-scoring frames taken across all video frames per query before segment merging.
+# Higher surfaces more weak segments (recall); lower keeps only the strongest hits.
+# Suggested tests: 150 / 300 (default).
+hit_top_k: 300
+
+# Minimum semantic score (library percentile, 0..1) for a frame to count as a hit.
+# Suggested tests: 0.4 (recall) / 0.5 (default) / 0.6 (precision).
+hit_min_score: 0.5

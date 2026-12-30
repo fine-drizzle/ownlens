@@ -1,0 +1,164 @@
+# ============================================================
+# Pose Search Configuration
+# ============================================================
+# Changes do NOT require a server restart — every pose query checks this
+# file's modification time and reloads automatically.
+# However, detection parameters (model_variant / num_poses /
+# min_detection_confidence) only take effect during indexing; after changing
+# them, re-run "Build/Update pose index" on the Folders page.
+# Distance and strictness parameters take effect on the next query and are
+# ideal for interactive tuning.
+#
+# Distance = RMS bone-angle error weighted by anatomical importance and mutual
+#            visibility + joint relative-angle error + occlusion penalty for
+#            query bones not covered by the candidate + confident view-angle
+#            conflict penalty.
+# 0.00 means all comparable bones have identical direction and full coverage;
+# larger values indicate greater angular difference or missing information.
+# RMS is used instead of a plain average so a single mismatched key limb is
+# not diluted by other matching bones.
+# Mirroring (left/right swap) is always treated as the same pose; the smaller
+# of the normal and mirrored distances is used, with no toggle.
+
+# ---------- Detection (requires rebuilding the pose index) ----------
+
+# RTMPose model size: rtmpose_m (~53MB) / rtmpose_l (~107MB, default, more accurate).
+# Automatically downloaded to data/models/pose/rtmpose/ on first use; offline thereafter.
+# Benchmark (local CPU, single person, 1024px): m ~136ms, l ~159ms (+17%) —
+# 31ms of that is the shared YOLOX person-detection stage. Too small to trade accuracy for m.
+model_variant: rtmpose_l
+
+# Maximum number of people detected per image. Also caps the person-count
+# filter — setting 2 means "3+ people" can never match anything. Extra time is
+# spent only when multiple people are actually detected; single-person images
+# are unaffected.
+num_poses: 6
+
+# Person-detection confidence threshold [0,1] applied to the YOLOX bounding-box stage.
+# (Before 2026-10 this value had no effect: rtmlib hardcoded 0.3 for yolox_nano's built-in NMS.)
+# Lower catches more people at the cost of more false positives (objects misdetected as people).
+# Suggested tests: 0.3 (default, recall-leaning) / 0.5 (balanced) / 0.7 (strict).
+# 2026-10 test on a production library: boxes between 0.3 and 0.5 are mostly real people
+# (close-ups, partial bodies, a second person near the frame edge, multi-panel collages);
+# raising to 0.5 caused 65 images with people to drop to 0 detections.
+min_detection_confidence: 0.3
+
+# Automatically build the pose index after scanning completes (true/false).
+auto_index: true
+
+# ---------- Descriptor and distance (effective immediately) ----------
+
+# Per-bone confidence threshold [0,1]: a bone is compared only when both images
+# score above this value. Lower forces comparisons on occluded poses (more bones,
+# more noise); higher compares only high-confidence bones.
+#
+# Note: RTMPose scores are SimCC peak values, unlike MediaPipe's visibility
+# (an occluded joint that is confidently guessed can still score high). 0.45 is
+# the measured alignment point: it keeps the median comparable bone count per
+# person at 9, matching the pre-migration index.
+# Suggested tests: 0.35 (loose) / 0.45 (default) / 0.55 (strict).
+visibility_threshold: 0.45
+
+# Maximum distance penalty added proportionally to missing weight when a
+# candidate lacks important bones present in the query.
+# 0 disables occlusion handling; 0.2 adds 0.1 if the candidate covers only half
+# of the query's important bones. This balances allowing half-body/occluded shots
+# without treating uncompared limbs as identical.
+missing_bone_penalty: 0.20
+
+# Extra distance weight for joint relationships: compares torso-to-thigh,
+# leg spread, knee/elbow bend, and relative shoulder/hip orientation.
+# Uses the weighted RMS of signed 2D image-plane angle differences (divided by
+# 180 degrees), not 3D anatomical angles.
+# Torso/thigh and leg spread are prioritized, followed by knee bend, with arm
+# and shoulder/hip relationships used for fine ranking.
+# Computed only when both bones are reliable in both images; missing bones are
+# still handled by missing_bone_penalty.
+# Total distance = bone-direction RMS + weight * joint-angle RMS
+#                  + occlusion penalty + confident view-angle conflict.
+# Set 0 to revert to bone-direction only; 0.25 is a conservative initial default
+# pending calibration against human judgments.
+# Reuses stored bone descriptors; takes effect on the next query without reindexing.
+joint_angle_weight: 0.25
+
+# Relative weights applied to the 14 bones by anatomical region.
+# Torso and thighs matter most (standing, lying, kneeling, raised legs).
+# Upper arms and shins are secondary; forearms, neck/head, and feet fine-tune ranking.
+bone_weights:
+  spine: 5.0
+  shoulder_line: 0.75
+  hip_line: 0.75
+  neck_head: 0.5
+  upper_arm: 2.0
+  forearm: 1.0
+  thigh: 5.0
+  shin: 2.0
+  foot: 0.5
+
+# ---------- Four strictness levels (UI: strict/medium/loose/looser; effective immediately) ----------
+# max_distance: results above this distance are excluded. Higher increases recall and noise.
+# min_bones:    candidates with fewer comparable bones are dropped (14 full-body total).
+#               Lower allows half-body/occluded shots but increases false matches.
+# min_quality:  pose instance quality (mean core-joint confidence * degeneracy factor)
+#               below this value is excluded from candidates, though still stored and
+#               flagged in the detail view as low detection confidence.
+#
+# Default is the third (loose) level: suitable for everyday similarity search.
+# The first (strict) level corresponds to the old medium preset; the fourth
+# (looser) level is for half-body shots, occlusion, or browsing more candidates.
+# Suggested tuning order: stay on loose, adjust max_distance first (±0.05 steps),
+# then min_bones, and finally min_quality.
+#
+# min_quality was scaled by 0.9 when migrating to RTMPose: RTMPose's median
+# core-joint score is 0.645 vs. MediaPipe's median quality2d of 0.715. It should
+# still be recalibrated with a precision-recall curve once human labels accumulate.
+strictness:
+  嚴:
+    max_distance: 0.10
+    min_bones: 5
+    min_quality: 0.36
+  中:
+    max_distance: 0.14
+    min_bones: 4
+    min_quality: 0.29
+  寬:
+    max_distance: 0.18
+    min_bones: 3
+    min_quality: 0.22
+  更寬:
+    max_distance: 0.24
+    min_bones: 2
+    min_quality: 0.16
+
+# ---------- Five-level view orientation (effective immediately) ----------
+# Combines two independent, purely geometric measurements:
+#   Yaw magnitude  hip width / femur length ratio (hip_ratio_*).
+#   Facing         left/right joint x-ordering — for a person facing the camera,
+#                  their left side appears on the right side of the image. Applied
+#                  separately to hips and head since twists can decouple them.
+# Produces front / three_quarter / side / back_three_quarter / back.
+#
+# Keypoint confidence is intentionally excluded as a facing cue: RTMPose scores
+# remain high on occluded-but-confidently-guessed joints, and measured face scores
+# could not separate front from back (eye/ear ratio 0.98 vs 1.11). Using x-ordering
+# achieved 99% mirror-invariance consistency (vs. 50% random chance).
+orientation:
+  enabled: true
+  # Horizontal left-right separation relative to torso length. Below min the sign
+  # is essentially a coin flip (mirror consistency dropped to 67–78%) and returns
+  # unknown; full confidence is reached at full.
+  facing_min_separation: 0.05
+  facing_full_separation: 0.15
+  # 2D hip-width / femur-length ratio: high = front/back, mid = three-quarter, low = side.
+  hip_ratio_front: 0.60
+  hip_ratio_three_quarter: 0.34
+  hip_ratio_profile: 0.18
+  # Minimum confidence for hips and femurs when computing yaw. RTMPose's median
+  # knee score is 0.57 (MediaPipe was >0.9 because it extrapolated off-frame
+  # joints confidently); keeping 0.45 turned a quarter of poses into unknown.
+  hip_min_visibility: 0.30
+  view_step_penalty: 0.05
+  min_confidence: 0.55
+  # Added to pose distance when confirmed view levels differ; unknown adds nothing
+  # to avoid penalizing occluded shots.
+  conflict_penalty: 0.15
