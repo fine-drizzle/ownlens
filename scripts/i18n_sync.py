@@ -201,6 +201,9 @@ def merge(lang: str, path: str) -> int:
 
 
 def main() -> int:
+    # Ensure Chinese status output does not fail on Windows cp1252 consoles.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--prune", action="store_true")

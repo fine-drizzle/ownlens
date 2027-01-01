@@ -402,7 +402,10 @@ def test_the_job_body_never_loads_dinov2_for_an_exposure_sam2_only_run(
 def test_eval_tool_runs_exposure_under_each_forced_recipe(app_db, tmp_path):
     """`tools/research/eval_multi_axis.py run_axis` forces the recipe regardless of the
     stored setting (still box here), and drops the query photo itself."""
-    from tools.research import eval_multi_axis as evaluation
+    evaluation = pytest.importorskip(
+        "tools.research.eval_multi_axis",
+        reason="internal research tool tools/research/eval_multi_axis.py is not included in the public repo",
+    )
 
     db = app_db
     ids = {name: _image(db, tmp_path / f"{name}.png") for name in ("q", "sam2", "box")}
